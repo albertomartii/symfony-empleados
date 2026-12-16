@@ -11,7 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use App\Form\EmpleadoFormType;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
-
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 
 final class EmpleadoController extends AbstractController
@@ -25,14 +25,14 @@ final class EmpleadoController extends AbstractController
     }
     
     #[Route('/empleado/nuevo', name: 'nuevo')]
-    public function nuevo(ManagerRegistry $doctrine, Request $request)
+    public function nuevo(ManagerRegistry $doctrine, Request $request, SluggerInterface $slugger) 
     {
         $empleado = new empleado();
         $formulario = $this->createForm(empleadoFormType::class, $empleado);
         $formulario->handleRequest($request);
 
         if ($formulario->isSubmitted() && $formulario->isValid()) {
-            $foto = $formulario->get('file')->getData();
+            $foto = $formulario->get('foto')->getData();
             if ($foto) {
                 $originalFilename = pathinfo($foto->getClientOriginalName(), PATHINFO_FILENAME);
                 // El Slugger hace que el nombre del archivo sea seguro en cuanto a 
@@ -51,35 +51,31 @@ final class EmpleadoController extends AbstractController
                         $this->getParameter('images_directory'), $newFilename
                     );
                     $filesystem = new Filesystem();
-                    // Y ahora lo duplicamos en el directorio de portfolio
-                    $filesystem->copy(
-                        $this->getParameter('images_directory') . '/'. $newFilename, 
-                        $this->getParameter('portfolio_directory') . '/'.  $newFilename, true);
-
+                    
                 } catch (FileException $e) {
                     return new Response("Error al subir el archivo: " . $e->getMessage());
                 }
 
                 // asignamos el nombre del archivo, que se llama `file`, a la entidad Image
-                $image->setFile($newFilename);
+                $empleado->setFoto($newFilename);
             }
             $empleado = $formulario->getData();
             $entityManager = $doctrine->getManager();
             $entityManager->persist($empleado);
             $entityManager->flush();
-            return $this->redirectToRoute('ficha', ["codigo" => $empleado->getId()]);
+            return $this->redirectToRoute('ficha_empleado', ["id" => $empleado->getId()]);
     
         }
         return $this->render('empleado/nuevo.html.twig', array('formulario' => $formulario->createView()));
     }
 
-    #[Route ('/empleado/{id', name: 'ficha_empleado')]
+    #[Route ('/empleado/{id}', name: 'ficha_empleado')]
     public function ficha(ManagerRegistry $doctrine, int $id): Response
     {
         $entityManager = $doctrine->getManager();
         $empleado = $entityManager->find(Empleado::class, $id);
 
-        if (!empleado){
+        if (!$empleado){
             throw $this->createNotFoundException('Empleado no encontrado');
         }
 
