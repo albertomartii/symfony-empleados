@@ -21,7 +21,7 @@ class EmpleadoFormType extends AbstractType
             ->add('foto')
             ->add('seccion', EntityType::class, [
                 'class' => Seccion::class,
-                'choice_label' => 'id',
+                'choice_label' => 'nombre',
             ])
             ->add('save', SubmitType::class, array('label' => 'Enviar'));
         ;
