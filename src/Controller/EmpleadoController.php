@@ -12,16 +12,16 @@ use Doctrine\Persistence\ManagerRegistry;
 use App\Form\EmpleadoFormType;
 
 
+
 final class EmpleadoController extends AbstractController
 {
-    #[Route('/empleado', name: 'app_empleado')]
-    public function index(): JsonResponse
+    #[Route('/', name: 'index')]
+    public function index(ManageRegistry $doctrine): Response
     {
-        return $this->json([
-            'message' => 'Welcome to your new controller!',
-            'path' => 'src/Controller/EmpleadoController.php',
-        ]);
-    }
+       $repository = $doctrine->getRepository (Empleado::class);
+       $empleados = $repositorio->findAll();
+       return $this->render('empleado/index.html.twig', ['empleado' => $empleados]);
+}
     
     #[Route('/empleado/nuevo', name: 'nuevo')]
     public function nuevo(ManagerRegistry $doctrine, Request $request)
@@ -35,8 +35,21 @@ final class EmpleadoController extends AbstractController
             $entityManager = $doctrine->getManager();
             $entityManager->persist($empleado);
             $entityManager->flush();
-            return $this->redirectToRoute('empleado', ["codigo" => $empleado->getId()]);
+            return $this->redirectToRoute('ficha', ["codigo" => $empleado->getId()]);
         }
         return $this->render('nuevo.html.twig', array('formulario' => $formulario->createView()));
+    }
+
+    #[Route ('/empleado/{id', name: 'ficha_empleado')]
+    public function ficha(ManagerRegistry $doctrine, int $id): Response
+    {
+        $entityManager = $doctrine->getManager();
+        $empleado = $entityManager->find(Empleado::class, $id);
+
+        if (!empleado){
+            throw $this->createNotFoundException('Empleado no encontrado');
+        }
+
+        return $this->render('ficha_empleado.html.twig', ['empleado'=>$empleado]);
     }
 }

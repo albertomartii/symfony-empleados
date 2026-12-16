@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block title %} Ficha del empleado{% endblock %}
+{% block body %}
+    
+    {{include('partials/_ficha_empleado.html.twig', {'empleado': empleado}) }}
+    
+{% endblock %}
