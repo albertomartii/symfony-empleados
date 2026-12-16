@@ -3,9 +3,8 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-
 use App\Entity\Empleado;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,12 +15,12 @@ use App\Form\EmpleadoFormType;
 final class EmpleadoController extends AbstractController
 {
     #[Route('/', name: 'index')]
-    public function index(ManageRegistry $doctrine): Response
+    public function index(ManagerRegistry $doctrine): Response
     {
-       $repository = $doctrine->getRepository (Empleado::class);
-       $empleados = $repositorio->findAll();
-       return $this->render('empleado/index.html.twig', ['empleado' => $empleados]);
-}
+       $repository = $doctrine->getRepository(Empleado::class);
+       $empleados = $repository->findAll();
+       return $this->render('empleado/index.html.twig', ['empleados' => $empleados]);
+    }
     
     #[Route('/empleado/nuevo', name: 'nuevo')]
     public function nuevo(ManagerRegistry $doctrine, Request $request)
